@@ -28,11 +28,20 @@ Open the local address printed by Vite. Double-clicking the source `index.html` 
 - `src/components/ambient/`: interactive sound-wave background.
 - `src/content/`, `src/hooks/`, `src/styles/`: translated copy, scroll behavior, and landing styles.
 - `src/assets/`: logo and illustration used by the website.
-- `tests/`: capture, media, motion, language, and theme unit tests.
+- `src/features/recognition/`: image and audio classifiers (TensorFlow.js), ranking helpers, and class names.
+- `public/models/image/`: exported Teachable Machine image model.
+- `public/models/audio/`: exported Teachable Machine audio model.
+- `tests/`: capture, media, motion, language, theme, router, and recognition unit tests.
 - `docs/brand/`: supplied original logo, kept outside the runtime.
 
 ## Camera, microphone, and recognition
 
 Choose a mode, then start the camera or microphone and grant the browser permission. You can also select a saved image or audio file instead. The capture controls need a secure context such as the local address printed by Vite or an HTTPS site.
 
-Samples stay in the browser. No trained model or inference endpoint is configured, so captured and selected media can be previewed but do not produce an instrument label.
+Samples stay in the browser. Camera mode and loaded images are classified with a Teachable Machine image model (TensorFlow.js) stored in `public/models/image/` (`model.json`, `metadata.json`, `weights.bin`). The live camera is classified about twice per second, and captured or loaded images are classified once. TensorFlow.js is downloaded only when the camera or an image is first used.
+
+To use a retrained model, export it from Teachable Machine as TensorFlow.js, replace the three files in `public/models/image/`, and add any new class names to `src/features/recognition/labels.js`. The same applies to the audio model and its `metadata.json` (`wordLabels`).
+
+Audio mode records with the microphone and classifies the sound live (about twice per second, over one-second windows) with a Teachable Machine audio model (`@tensorflow-models/speech-commands`) stored in `public/models/audio/`. The audio model has a "Ruido de fondo" class; when it wins, the page reports that no instrument was detected. A file loaded from disk is only played back, not classified.
+
+After pulling these changes, run `npm install` once to fetch `@tensorflow-models/speech-commands`. The included `.npmrc` sets `legacy-peer-deps=true` because that package declares older TensorFlow.js peer ranges.

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { acceptsMedia, media } from "./media.js";
 import { createCaptureSession } from "./capture.js";
+import { classifyImage } from "../recognition/imageClassifier.js";
+import { startListening } from "../recognition/audioClassifier.js";
+import { formatPercent, isConfident } from "../recognition/ranking.js";
+import { displayLabel, isBackgroundLabel } from "../recognition/labels.js";
 import "./capture.css";
 
 const copy = {
@@ -38,7 +42,14 @@ const copy = {
     cameraTag: "OPTICAL FEED · STANDBY",
     audioTag: "ACOUSTIC INPUT · STANDBY",
     audioActiveTag: "ACOUSTIC INPUT · RECORDING",
-    noModel: "El modelo de reconocimiento no está conectado. Por ahora puedes capturar y previsualizar instrumentos.",
+    audioModel: "El reconocimiento de audio corre en tu navegador con tu modelo de Teachable Machine mientras grabas. Un archivo cargado solo se reproduce.",
+    noInstrument: "No se detecta ningún instrumento: solo ruido de fondo.",
+    imageModel: "El reconocimiento de imágenes corre en tu navegador con tu modelo de Teachable Machine.",
+    resultTitle: "Resultado",
+    loadingModel: "Cargando el modelo…",
+    modelError: "No se pudo cargar el modelo de reconocimiento.",
+    unsure: "No estoy seguro. Prueba con mejor luz o acerca el instrumento.",
+    bestGuess: "Instrumento más probable",
     local: "Sin subidas: la captura y la vista previa se procesan en el navegador.",
   },
   en: {
@@ -75,12 +86,20 @@ const copy = {
     cameraTag: "OPTICAL FEED · STANDBY",
     audioTag: "ACOUSTIC INPUT · STANDBY",
     audioActiveTag: "ACOUSTIC INPUT · RECORDING",
-    noModel: "The recognition model is not connected. For now, you can capture and preview instruments.",
+    audioModel: "Audio recognition runs in your browser with your Teachable Machine model while you record. A loaded file is only played back.",
+    noInstrument: "No instrument detected: only background noise.",
+    imageModel: "Image recognition runs in your browser with your Teachable Machine model.",
+    resultTitle: "Result",
+    loadingModel: "Loading the model…",
+    modelError: "The recognition model could not be loaded.",
+    unsure: "Not sure. Try better light or move the instrument closer.",
+    bestGuess: "Most likely instrument",
     local: "No uploads: capture and preview happen in your browser.",
   },
 };
 
 const initialState = { status: "idle", stream: null, preview: null, error: null };
+const idleRecognition = { status: "idle", results: [] };
 
 export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () => {} }) {
   const language = locale === "en" ? "en" : "es";
@@ -93,6 +112,8 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
   const fileRef = useRef(null);
   const frameJobRef = useRef(0);
   const [capture, setCapture] = useState(initialState);
+  const [recognition, setRecognition] = useState(idleRecognition);
+  const [audioRecognition, setAudioRecognition] = useState(idleRecognition);
 
   useEffect(() => {
     const session = createCaptureSession({
@@ -134,6 +155,81 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
     }
   }, [capture.stream]);
 
+  useEffect(() => {
+    const live = activeMode === "camera" && capture.status === "camera" ? videoRef.current : null;
+    const previewUrl = activeMode === "camera" && capture.preview?.kind === "image" ? capture.preview.url : null;
+    if (!live && !previewUrl) {
+      setRecognition(idleRecognition);
+      return undefined;
+    }
+    let cancelled = false;
+    let busy = false;
+    let timer = 0;
+    setRecognition((current) => (current.results.length ? current : { status: "loading", results: [] }));
+
+    async function run(source) {
+      if (busy || cancelled) return;
+      busy = true;
+      try {
+        const results = await classifyImage(source);
+        if (!cancelled) setRecognition({ status: "ready", results });
+      } catch {
+        window.clearInterval(timer);
+        if (!cancelled) setRecognition({ status: "error", results: [] });
+      } finally {
+        busy = false;
+      }
+    }
+
+    if (live) {
+      timer = window.setInterval(() => {
+        if (live.readyState >= 2 && live.videoWidth) run(live);
+      }, 500);
+    } else {
+      const image = new Image();
+      image.onload = () => run(image);
+      image.onerror = () => {
+        if (!cancelled) setRecognition({ status: "error", results: [] });
+      };
+      image.src = previewUrl;
+    }
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [activeMode, capture.status, capture.stream, capture.preview]);
+
+  // Live audio recognition: listens while the microphone is recording and keeps
+  // the last result on screen once the recording stops.
+  useEffect(() => {
+    if (activeMode !== "audio" || capture.status !== "recording") {
+      if (activeMode !== "audio" || ["idle", "requesting", "error"].includes(capture.status)) {
+        setAudioRecognition(idleRecognition);
+      }
+      return undefined;
+    }
+    let cancelled = false;
+    let stop = null;
+    setAudioRecognition({ status: "loading", results: [] });
+    startListening(
+      (results) => {
+        if (!cancelled) setAudioRecognition({ status: "ready", results });
+      },
+      () => cancelled,
+    )
+      .then((stopListening) => {
+        if (cancelled) stopListening();
+        else stop = stopListening;
+      })
+      .catch(() => {
+        if (!cancelled) setAudioRecognition({ status: "error", results: [] });
+      });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [activeMode, capture.status]);
+
   function showError(message) {
     setCapture({ ...initialState, status: "error", error: message });
   }
@@ -146,6 +242,7 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
   function handleFile(file) {
     if (!file) return;
     frameJobRef.current += 1;
+    setAudioRecognition(idleRecognition);
     if (!acceptsMedia(mediaMode, file) || file.size === 0) {
       sessionRef.current?.clear();
       showError(activeMode === "camera" ? "invalid-image" : "invalid-audio");
@@ -187,6 +284,10 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
     "invalid-audio": text.invalidAudio,
   };
   const error = errorMessages[capture.error] || capture.error;
+  const shown = activeMode === "camera" ? recognition : audioRecognition;
+  const best = shown.results[0];
+  const isBackground = Boolean(best) && isBackgroundLabel(best.label);
+  const confident = isConfident(shown.results);
 
   return (
     <section className="capture-lab" id="capture" aria-labelledby="capture-title" lang={language}>
@@ -305,6 +406,42 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
                 </button>
               </div>
             )}
+            {shown.status !== "idle" && (
+              <div className="capture-result" aria-live={isCameraOn || isRecording ? "off" : "polite"}>
+                <h3>{text.resultTitle}</h3>
+                {shown.status === "loading" && <p className="capture-result-note">{text.loadingModel}</p>}
+                {shown.status === "error" && (
+                  <p className="capture-error" role="alert">
+                    {text.modelError}
+                  </p>
+                )}
+                {shown.status === "ready" && best && (
+                  <>
+                    {isBackground ? (
+                      <p className="capture-result-note">{text.noInstrument}</p>
+                    ) : (
+                      <p className="capture-result-best">
+                        <span>{text.bestGuess}</span>
+                        <strong>{displayLabel(best.label, language)}</strong>
+                        <em>{formatPercent(best.probability)}</em>
+                      </p>
+                    )}
+                    {!isBackground && !confident && <p className="capture-result-note">{text.unsure}</p>}
+                    <ul className="capture-bars">
+                      {shown.results.map((item) => (
+                        <li key={item.label}>
+                          <span>{displayLabel(item.label, language)}</span>
+                          <div className="capture-bar">
+                            <i style={{ width: formatPercent(item.probability) }} />
+                          </div>
+                          <b>{formatPercent(item.probability)}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
             {error && (
               <p className="capture-error" role="alert">
                 {error}
@@ -314,7 +451,7 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
               {activeMode === "camera" ? text.cameraHelp : text.audioHelp}
             </p>
             <div className="capture-notes">
-              <p>{text.noModel}</p>
+              <p>{activeMode === "camera" ? text.imageModel : text.audioModel}</p>
               <p>{text.local}</p>
             </div>
           </div>
