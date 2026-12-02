@@ -48,28 +48,37 @@ export function SoundWaves() {
         const y = point.y + point.offsetY;
         const offset = point.offsetX || point.offsetY ? Math.hypot(point.offsetX, point.offsetY) : 0;
         const trail = Math.min(18, offset * .21);
-        context.globalAlpha = Math.min(1, opacity + offset * .006);
+        const isLightTheme = document.documentElement.dataset.theme === "light";
+        const themeAlphaScale = isLightTheme ? 0.55 : 1;
+        const starColor = isLightTheme ? "#3a2858" : color;
+        context.globalAlpha = Math.min(1, (opacity + offset * .006) * themeAlphaScale);
         context.beginPath();
         if (trail > .9 || sparkle || length) {
-          context.strokeStyle = color;
+          context.strokeStyle = starColor;
           context.lineWidth = radius * 1.2;
           context.lineCap = "round";
           if (trail > .9) {
             context.moveTo(x, y);
             context.lineTo(x - point.offsetX * trail / offset, y - point.offsetY * trail / offset);
+            context.stroke();
           } else if (sparkle) {
-            const arm = radius * 1.5;
+            const arm = radius * 1.85;
             context.moveTo(x - arm, y);
             context.lineTo(x + arm, y);
             context.moveTo(x, y - arm);
             context.lineTo(x, y + arm);
+            context.stroke();
+            context.beginPath();
+            context.fillStyle = starColor;
+            context.arc(x, y, radius * 0.65, 0, Math.PI * 2);
+            context.fill();
           } else {
             context.moveTo(x, y);
             context.lineTo(x + length, y + length * slope);
+            context.stroke();
           }
-          context.stroke();
         } else {
-          context.fillStyle = color;
+          context.fillStyle = starColor;
           context.arc(x, y, radius, 0, Math.PI * 2);
           context.fill();
         }

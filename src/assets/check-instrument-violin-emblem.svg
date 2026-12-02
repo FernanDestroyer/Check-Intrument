@@ -1,42 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <radialGradient id="case" cx="64%" cy="28%" r="78%">
-      <stop stop-color="#3d2a62"/>
-      <stop offset=".68" stop-color="#221633"/>
-      <stop offset="1" stop-color="#130f20"/>
-    </radialGradient>
-    <linearGradient id="rim" x2="85%" y2="100%">
-      <stop stop-color="#ead8ff"/>
-      <stop offset=".55" stop-color="#8259af"/>
-      <stop offset="1" stop-color="#533966"/>
+    <linearGradient id="luthier-lit" x1="16" y1="8" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="58%" stop-color="#cbd5e1" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.16"/>
     </linearGradient>
-    <linearGradient id="wood" x1="5%" y1="0" x2="96%" y2="100%">
-      <stop stop-color="#f4e5ff"/>
-      <stop offset=".39" stop-color="#cfa9fa"/>
-      <stop offset=".76" stop-color="#9059cd"/>
-      <stop offset="1" stop-color="#613c9a"/>
+    <linearGradient id="luthier-rim" x1="20" y1="6" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.95"/>
+      <stop offset="68%" stop-color="#cbd5e1" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#64748b" stop-opacity="0.15"/>
     </linearGradient>
-    <linearGradient id="gold" x2="100%" y2="100%">
-      <stop stop-color="#fff0cd"/>
-      <stop offset="1" stop-color="#d4a46d"/>
+    <linearGradient id="resonance-arc" x1="40" y1="16" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.12"/>
     </linearGradient>
   </defs>
-
-  <rect x="2" y="2" width="76" height="76" rx="20" fill="url(#case)" stroke="url(#rim)" stroke-width="2"/>
-  <path d="M11 53c2 7 18 8 32 3 16-5 27-14 26-21-1-4-6-6-13-6" fill="none" stroke="#a781d9" stroke-width="1.3" opacity=".72"/>
-  <path d="M14 28v4m5-9v10m5-5v3" fill="none" stroke="#e0b9ff" stroke-width="1.7" stroke-linecap="round" opacity=".68"/>
-  <circle cx="66" cy="18" r="1.7" fill="#f1c98c"/>
-
-  <g transform="rotate(24 40 42)">
-    <path d="M36 34c-6 0-10 3-10 8 0 4 5 6 5 9 0 2-3 3-6 6-3 3-3 8 1 12 6 6 21 7 29 0 4-4 4-9 0-13-3-3-5-4-5-6 0-3 5-5 5-9 0-5-4-7-10-7z" transform="translate(1.5 1.6)" fill="#140c23"/>
-    <path d="M36 34c-6 0-10 3-10 8 0 4 5 6 5 9 0 2-3 3-6 6-3 3-3 8 1 12 6 6 21 7 29 0 4-4 4-9 0-13-3-3-5-4-5-6 0-3 5-5 5-9 0-5-4-7-10-7z" fill="url(#wood)" stroke="#ead6ff" stroke-width="1.3"/>
-    <path d="M31 60c0 3 2 5 6 6m13-6c0 4-3 6-7 7" fill="none" stroke="#edd8ff" stroke-width="1.15" opacity=".57" stroke-linecap="round"/>
-    <path d="M35 46c-2 1-3 4-2 6m13-6c2 1 3 4 2 6" fill="none" stroke="#492467" stroke-width="2.1" stroke-linecap="round"/>
-
-    <path d="m37 18 7 0 1 32h-9z" fill="#39224e" stroke="#a579c7" stroke-width="1.15"/>
-    <path d="M40.5 8c-3.1 0-5.1 2-5.1 4.7L37 23h7l1.6-10.3C45.6 10 43.6 8 40.5 8z" fill="url(#wood)" stroke="#f3d9ff" stroke-width="1"/>
-    <path d="M33 13h4m7 3h4m-15 3h4" fill="none" stroke="#f5d4a2" stroke-width="2.1" stroke-linecap="round"/>
-    <path d="m38 57 5 0 1 7h-7z" fill="#472365"/>
-    <path d="M39.2 14v46m2.6-46v46M36 54h9" fill="none" stroke="url(#gold)" stroke-width="1.1" stroke-linecap="round"/>
+  <g transform="rotate(22 32 33)">
+    <path
+      d="M31.5 11.8l-.6 11.4c-3.5.9-6.2 3.7-6.2 7.2 0 2.6 1.9 4.2 1.9 6.3 0 2.1-4.3 4.1-4.3 9 0 6 4.7 10.6 9.7 10.9V11.8h-.5Z"
+      fill="url(#luthier-lit)"
+    />
+    <path
+      d="M32 6.5v5.3m-2.3-2.9h4.6m-4.6 2.9h4.6l.7 11.4c3.5.9 6.2 3.7 6.2 7.2 0 2.6-1.9 4.2-1.9 6.3 0 2.1 4.3 4.1 4.3 9 0 6.1-5.1 10.9-11.6 10.9s-11.6-4.8-11.6-10.9c0-4.9 4.3-6.9 4.3-9 0-2.1-1.9-3.7-1.9-6.3 0-3.5 2.7-6.3 6.2-7.2l.7-11.4Z"
+      stroke="url(#luthier-rim)"
+      stroke-width="1.65"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path d="M32 11.8v41" stroke="#07080e" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M26.5 36.2c-.9 1.6-.9 3.4 0 5" stroke="#07080e" stroke-opacity="0.72" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M37.5 36.2c.9 1.6.9 3.4 0 5" stroke="#93c5fd" stroke-opacity="0.88" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M44.5 27.5c3.2 4 3.2 11.5 0 15.5" stroke="url(#resonance-arc)" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M48.5 24c4.3 5.5 4.3 17 0 22.5" stroke="url(#resonance-arc)" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
   </g>
 </svg>

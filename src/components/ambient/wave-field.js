@@ -1,4 +1,4 @@
-const palette = ["#ae8cf5", "#99a2f8", "#f1c793", "#d594d4"];
+const palette = ["#ffffff", "#eef4ff", "#cfe0ff", "#fff2d6"];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const noise = (seed) => {
   const value = Math.sin(seed * 127.1 + 19.9) * 43758.5453;
@@ -29,7 +29,7 @@ export function makeWaveField(width, height) {
         sparkle: size > .946 && distance > .55,
         slope: Math.cos(phase) * 0.65,
         color: palette[Math.floor(noise(seed + 342) * palette.length)],
-        opacity: (0.32 + size * 0.66) * clamp(distance * distance, 0.1, 1),
+        opacity: (0.48 + size * 0.5) * clamp(distance * distance, 0.24, 1),
       });
     }
   }

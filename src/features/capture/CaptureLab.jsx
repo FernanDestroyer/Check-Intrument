@@ -8,12 +8,20 @@ const copy = {
     eyebrow: "CAPTURA LOCAL",
     title: "Prueba con tu instrumento",
     intro: "Usa la cámara o graba un sonido. La captura y la vista previa quedan en este dispositivo.",
-    camera: "Cámara", audio: "Audio", chooseMode: "Elige un modo de captura",
+    camera: "01 · Cámara",
+    audio: "02 · Audio",
+    chooseMode: "Elige un modo de captura",
     cameraPrompt: "Activa la cámara para mostrar un instrumento en vivo.",
     audioPrompt: "Graba una nota o un fragmento con el micrófono.",
-    startCamera: "Iniciar cámara", stopCamera: "Detener cámara", takeFrame: "Capturar imagen",
-    startMic: "Iniciar micrófono", stopMic: "Detener y escuchar", loadImage: "Cargar imagen", loadAudio: "Cargar audio",
-    clear: "Borrar vista previa", cameraHelp: "El navegador te pedirá permiso al iniciar.",
+    startCamera: "Iniciar cámara",
+    stopCamera: "Detener cámara",
+    takeFrame: "Capturar imagen",
+    startMic: "Iniciar micrófono",
+    stopMic: "Detener y escuchar",
+    loadImage: "Cargar imagen",
+    loadAudio: "Cargar audio",
+    clear: "Borrar vista previa",
+    cameraHelp: "El navegador te pedirá permiso al iniciar.",
     audioHelp: "El navegador te pedirá permiso al iniciar la grabación.",
     unavailable: "Este navegador no permite acceder a la cámara o al micrófono.",
     denied: "No se pudo acceder al dispositivo. Revisa el permiso del navegador e inténtalo de nuevo.",
@@ -24,7 +32,12 @@ const copy = {
     previewFailed: "No se pudo crear la vista previa. Prueba con otro archivo.",
     invalidImage: "Elige una imagen JPG, PNG o WebP que no esté vacía.",
     invalidAudio: "Elige un audio MP3, WAV, OGG o M4A que no esté vacío.",
-    imageAlt: "Vista previa local de la imagen", live: "Cámara en vivo", recording: "Grabando…",
+    imageAlt: "Vista previa local de la imagen",
+    live: "Cámara en vivo",
+    recording: "Grabando…",
+    cameraTag: "OPTICAL FEED · STANDBY",
+    audioTag: "ACOUSTIC INPUT · STANDBY",
+    audioActiveTag: "ACOUSTIC INPUT · RECORDING",
     noModel: "El modelo de reconocimiento no está conectado. Por ahora puedes capturar y previsualizar instrumentos.",
     local: "Sin subidas: la captura y la vista previa se procesan en el navegador.",
   },
@@ -32,12 +45,20 @@ const copy = {
     eyebrow: "LOCAL CAPTURE",
     title: "Try it with your instrument",
     intro: "Use your camera or record a sound. Capture and preview stay on this device.",
-    camera: "Camera", audio: "Audio", chooseMode: "Choose a capture mode",
+    camera: "01 · Camera",
+    audio: "02 · Audio",
+    chooseMode: "Choose a capture mode",
     cameraPrompt: "Turn on your camera to show an instrument live.",
     audioPrompt: "Record a note or a short clip with your microphone.",
-    startCamera: "Start camera", stopCamera: "Stop camera", takeFrame: "Capture image",
-    startMic: "Start microphone", stopMic: "Stop and listen", loadImage: "Load image", loadAudio: "Load audio",
-    clear: "Clear preview", cameraHelp: "Your browser will ask for permission when you start.",
+    startCamera: "Start camera",
+    stopCamera: "Stop camera",
+    takeFrame: "Capture image",
+    startMic: "Start microphone",
+    stopMic: "Stop and listen",
+    loadImage: "Load image",
+    loadAudio: "Load audio",
+    clear: "Clear preview",
+    cameraHelp: "Your browser will ask for permission when you start.",
     audioHelp: "Your browser will ask for permission when you start recording.",
     unavailable: "This browser cannot access a camera or microphone.",
     denied: "The device could not be accessed. Check your browser permission and try again.",
@@ -48,32 +69,18 @@ const copy = {
     previewFailed: "The preview could not be created. Try another file.",
     invalidImage: "Choose a non-empty JPG, PNG, or WebP image.",
     invalidAudio: "Choose a non-empty MP3, WAV, OGG, or M4A audio file.",
-    imageAlt: "Local image preview", live: "Live camera", recording: "Recording…",
+    imageAlt: "Local image preview",
+    live: "Live camera",
+    recording: "Recording…",
+    cameraTag: "OPTICAL FEED · STANDBY",
+    audioTag: "ACOUSTIC INPUT · STANDBY",
+    audioActiveTag: "ACOUSTIC INPUT · RECORDING",
     noModel: "The recognition model is not connected. For now, you can capture and preview instruments.",
     local: "No uploads: capture and preview happen in your browser.",
   },
 };
 
 const initialState = { status: "idle", stream: null, preview: null, error: null };
-
-function CaptureIcon({ mode }) {
-  return (
-    <svg className="capture-icon" data-icon={mode} aria-hidden="true" viewBox="0 0 24 24">
-      {mode === "camera" ? (
-        <>
-          <path d="M4.5 7.5h3l1.4-2h6.2l1.4 2h3a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2Z"/>
-          <circle cx="12" cy="13.4" r="3.3"/>
-          <path d="M17.7 10.5h1"/>
-        </>
-      ) : (
-        <>
-          <rect x="9" y="3" width="6" height="11" rx="3"/>
-          <path d="M6 11.5v1a6 6 0 0 0 12 0v-1M12 18.5V21m-3 0h6"/>
-        </>
-      )}
-    </svg>
-  );
-}
 
 export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () => {} }) {
   const language = locale === "en" ? "en" : "es";
@@ -91,8 +98,13 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
     const session = createCaptureSession({
       onChange: ({ type, value }) => {
         if (type === "requesting") setCapture({ ...initialState, status: "requesting" });
-        else if (type === "stream") setCapture({ ...initialState, status: value.kind === "camera" ? "camera" : "starting-audio", stream: value.kind === "camera" ? value.stream : null });
-        else if (type === "recording") setCapture({ ...initialState, status: "recording" });
+        else if (type === "stream") {
+          setCapture({
+            ...initialState,
+            status: value.kind === "camera" ? "camera" : "starting-audio",
+            stream: value.kind === "camera" ? value.stream : null,
+          });
+        } else if (type === "recording") setCapture({ ...initialState, status: "recording" });
         else if (type === "stopped") setCapture((current) => ({ ...current, status: "processing" }));
         else if (type === "preview") setCapture({ status: "preview", stream: null, preview: value, error: null });
         else if (type === "error") setCapture({ ...initialState, status: "error", error: value });
@@ -186,11 +198,23 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
 
       <div className="capture-panel">
         <div className="capture-mode" role="group" aria-label={text.chooseMode}>
-          <button type="button" className={activeMode === "camera" ? "is-active" : ""} aria-pressed={activeMode === "camera"} onClick={() => onModeChange("camera")}>
-            <CaptureIcon mode="camera" />{text.camera}
+          <button
+            type="button"
+            className={activeMode === "camera" ? "is-active" : ""}
+            aria-pressed={activeMode === "camera"}
+            onClick={() => onModeChange("camera")}
+          >
+            <span className="capture-tab-dot" aria-hidden="true" />
+            {text.camera}
           </button>
-          <button type="button" className={activeMode === "audio" ? "is-active" : ""} aria-pressed={activeMode === "audio"} onClick={() => onModeChange("audio")}>
-            <CaptureIcon mode="audio" />{text.audio}
+          <button
+            type="button"
+            className={activeMode === "audio" ? "is-active" : ""}
+            aria-pressed={activeMode === "audio"}
+            onClick={() => onModeChange("audio")}
+          >
+            <span className="capture-tab-dot" aria-hidden="true" />
+            {text.audio}
           </button>
         </div>
 
@@ -198,15 +222,35 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
           <div className="capture-stage">
             {activeMode === "camera" ? (
               <>
-                {isCameraOn ? <video ref={videoRef} muted autoPlay playsInline aria-label={text.live} /> : capture.preview?.kind === "image" ? <img src={capture.preview.url} alt={text.imageAlt} /> : (
-                  <div className="capture-placeholder"><CaptureIcon mode="camera" /><p>{text.cameraPrompt}</p></div>
+                {isCameraOn ? (
+                  <video ref={videoRef} muted autoPlay playsInline aria-label={text.live} />
+                ) : capture.preview?.kind === "image" ? (
+                  <img src={capture.preview.url} alt={text.imageAlt} />
+                ) : (
+                  <div className="capture-placeholder capture-placeholder-camera">
+                    <span className="stage-hairlines" aria-hidden="true" />
+                    <span className="stage-tag">{text.cameraTag}</span>
+                    <p>{text.cameraPrompt}</p>
+                  </div>
                 )}
-                {isCameraOn && <span className="capture-live-label"><i />{text.live}</span>}
+                {isCameraOn && (
+                  <span className="capture-live-label">
+                    <i />
+                    {text.live}
+                  </span>
+                )}
               </>
             ) : capture.preview?.kind === "audio" ? (
-              <div className="capture-audio-preview"><CaptureIcon mode="audio" /><audio src={capture.preview.url} controls aria-label={capture.preview.name} /></div>
+              <div className="capture-audio-preview">
+                <span className="stage-tag">{capture.preview.name}</span>
+                <audio src={capture.preview.url} controls aria-label={capture.preview.name} />
+              </div>
             ) : (
-              <div className="capture-placeholder"><CaptureIcon mode="audio" /><p>{isRecording ? text.recording : text.audioPrompt}</p></div>
+              <div className={`capture-placeholder capture-placeholder-audio ${isRecording ? "is-recording" : ""}`}>
+                <span className="stage-signal-line" aria-hidden="true" />
+                <span className="stage-tag">{isRecording ? text.audioActiveTag : text.audioTag}</span>
+                <p>{isRecording ? text.recording : text.audioPrompt}</p>
+              </div>
             )}
           </div>
 
@@ -214,20 +258,65 @@ export function CaptureLab({ locale = "es", mode = "camera", onModeChange = () =
             <div className="capture-actions">
               {activeMode === "camera" ? (
                 <>
-                  <button className="capture-primary" type="button" disabled={isBusy} onClick={() => isCameraOn ? clearCapture() : sessionRef.current?.startCamera()}>{isCameraOn ? text.stopCamera : text.startCamera}</button>
-                  {isCameraOn && <button className="capture-secondary" type="button" onClick={captureFrame}>{text.takeFrame}</button>}
+                  <button
+                    className="capture-primary"
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => (isCameraOn ? clearCapture() : sessionRef.current?.startCamera())}
+                  >
+                    {isCameraOn ? text.stopCamera : text.startCamera}
+                  </button>
+                  {isCameraOn && (
+                    <button className="capture-secondary" type="button" onClick={captureFrame}>
+                      {text.takeFrame}
+                    </button>
+                  )}
                 </>
               ) : (
-                <button className="capture-primary" type="button" disabled={isBusy} onClick={() => isRecording ? sessionRef.current?.stopRecording() : sessionRef.current?.startRecording()}>{isRecording ? text.stopMic : text.startMic}</button>
+                <button
+                  className="capture-primary"
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => (isRecording ? sessionRef.current?.stopRecording() : sessionRef.current?.startRecording())}
+                >
+                  {isRecording ? text.stopMic : text.startMic}
+                </button>
               )}
-              <button className="capture-secondary" type="button" onClick={() => fileRef.current?.click()}>{activeMode === "camera" ? text.loadImage : text.loadAudio}</button>
-              <input ref={fileRef} className="capture-file-input" type="file" accept={[...mediaInfo.extensions.map((extension) => `.${extension}`), ...mediaInfo.types].join(",")} onChange={(event) => { handleFile(event.currentTarget.files[0]); event.currentTarget.value = ""; }} />
+              <button className="capture-secondary" type="button" onClick={() => fileRef.current?.click()}>
+                {activeMode === "camera" ? text.loadImage : text.loadAudio}
+              </button>
+              <input
+                ref={fileRef}
+                className="capture-file-input"
+                type="file"
+                accept={[...mediaInfo.extensions.map((extension) => `.${extension}`), ...mediaInfo.types].join(",")}
+                onChange={(event) => {
+                  handleFile(event.currentTarget.files[0]);
+                  event.currentTarget.value = "";
+                }}
+              />
             </div>
 
-            {capture.preview && <div className="capture-preview-meta"><span>{capture.preview.name}</span><button type="button" onClick={clearCapture}>{text.clear}</button></div>}
-            {error && <p className="capture-error" role="alert">{error}</p>}
-            <p className="capture-help" role="status">{activeMode === "camera" ? text.cameraHelp : text.audioHelp}</p>
-            <div className="capture-notes"><p>{text.noModel}</p><p>{text.local}</p></div>
+            {capture.preview && (
+              <div className="capture-preview-meta">
+                <span>{capture.preview.name}</span>
+                <button type="button" onClick={clearCapture}>
+                  {text.clear}
+                </button>
+              </div>
+            )}
+            {error && (
+              <p className="capture-error" role="alert">
+                {error}
+              </p>
+            )}
+            <p className="capture-help" role="status">
+              {activeMode === "camera" ? text.cameraHelp : text.audioHelp}
+            </p>
+            <div className="capture-notes">
+              <p>{text.noModel}</p>
+              <p>{text.local}</p>
+            </div>
           </div>
         </div>
       </div>
