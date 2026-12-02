@@ -1,0 +1,58 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f7f2fb;
+  --panel: #fffaff;
+  --ink: #20142c;
+  --muted: #594c66;
+  --lavender: #62378a;
+  --line: #6c458030;
+  --hero-paper: #f4eef9;
+  --hero-ink: #21142e;
+  --hero-muted: #564667;
+  --hero-accent: #602d8c;
+}
+
+[data-theme="light"] .header-band { background: linear-gradient(110deg, #f5ebfb, var(--hero-paper) 55%, #f6f0fb); box-shadow: inset 0 -1px #7e53a330; }
+[data-theme="light"] .language-switch, [data-theme="light"] .theme-toggle { background: #eee2f6; border-color: #c8b2df; }
+[data-theme="light"] .theme-toggle:hover { background: #e0cbed; }
+[data-theme="light"] .language-switch button[aria-pressed="true"] { background: #674090; color: #fff; }
+[data-theme="light"] :is(a, button):focus-visible { outline-color: #7237a9; }
+
+[data-theme="light"] .hero { background: radial-gradient(ellipse at 12% 75%, #d7baf13f, transparent 58%), radial-gradient(ellipse at 94% 51%, #d7b5ed77, transparent 64%); }
+[data-theme="light"] .hero::before { opacity: .43; mix-blend-mode: multiply; }
+[data-theme="light"] .hero::after { background: radial-gradient(ellipse 48% 56% at 49% 50%, #faf5ffe8, #f8f1fa72 62%, transparent); }
+[data-theme="light"] .hero h1 em { background-image: linear-gradient(105deg, #50236d, #6c399b 58%, #573181); }
+[data-theme="light"] .hero .button-primary { color: #fff; border-color: #7144a6; background-image: linear-gradient(125deg, #7543ab, #5b328a 52%, #90417f); box-shadow: inset 0 1px #ffffff40, 0 4px #3b235a, 0 8px 22px #7543ab30; }
+[data-theme="light"] .hero .button-primary:is(:hover, :focus-visible) { border-color: #a568c2; box-shadow: inset 0 1px #ffffff50, 0 5px #47225c, 0 10px 24px #8f469858; }
+[data-theme="light"] .button-glass { color: var(--hero-ink); border-color: #b89acb; background: #fcf9ffda; box-shadow: 0 3px #d8c5e6; }
+[data-theme="light"] .button-glass:is(:hover, :focus-visible) { background-color: #ebd8f7; border-color: #9e73bb; box-shadow: 0 4px #cbb1df, 0 8px 18px #8f5cab2f; }
+
+[data-theme="light"] .guide-grid article { border-color: #bda1d4; background: linear-gradient(150deg, #fffaff, #eadaf5); box-shadow: 0 9px 22px #63378723; }
+[data-theme="light"] .guide-grid .guide-model { background: linear-gradient(110deg, #fff3e4, #f0ddf6); border-color: #bf98ad; }
+
+[data-theme="light"] .capture-layout > #capture { background: linear-gradient(150deg, #fffaff, #e9d8f5); border-color: #bda1d4; box-shadow: 0 15px 38px #63378724; }
+[data-theme="light"] .capture-lab { --capture-text: #25172e; --capture-muted: #584767; --capture-edge: #b99acc70; }
+[data-theme="light"] .capture-eyebrow { color: #784526; }
+[data-theme="light"] .capture-panel { background: #fffcff; box-shadow: none; }
+[data-theme="light"] .capture-sidebar { background: #f6edf9; }
+[data-theme="light"] .capture-mode { background: #f1e7f8; border-color: #c4abd750; }
+[data-theme="light"] .capture-mode button:not(.is-active) { color: #584568; }
+[data-theme="light"] .capture-mode button:not(.is-active) .capture-icon[data-icon="camera"] { color: #653797; }
+[data-theme="light"] .capture-mode button:not(.is-active) .capture-icon[data-icon="audio"] { color: #345e9b; }
+[data-theme="light"] .capture-mode button.is-active { background: #5c3386; }
+[data-theme="light"] .capture-stage .capture-placeholder p { color: #d9cce8; }
+[data-theme="light"] .capture-lab .capture-primary { background-image: linear-gradient(125deg, #713dab, #633095 52%, #904178); }
+[data-theme="light"] .capture-lab .capture-primary:not(:disabled):is(:hover, :focus-visible) { border-color: #aa6cc4; box-shadow: 0 9px 23px #8e469849; }
+[data-theme="light"] .capture-lab .capture-secondary { color: #543274; border-color: #bfa7d3; background: #f8eefb; }
+[data-theme="light"] .capture-lab .capture-secondary:is(:hover, :focus-visible) { background-color: #ead4f6; border-color: #a47bbe; box-shadow: 0 7px 16px #82579c2e; }
+[data-theme="light"] .capture-preview-meta button { color: #623787; }
+[data-theme="light"] .capture-notes { border-color: var(--line); }
+[data-theme="light"] .capture-notes p:first-child { color: #573975; }
+[data-theme="light"] .capture-lab .capture-error { color: #802642; background: #ffeef3; border-color: #e3b9c9; }
+
+@media (max-width: 700px) {
+  [data-theme="light"] .hero::before { opacity: .34; }
+}
+@media (max-width: 760px) {
+  [data-theme="light"] .capture-sidebar { background: transparent; }
+}
